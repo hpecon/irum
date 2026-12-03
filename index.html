@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irrational Random Utility v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: an explorable essay, playful scenes, exact numbers
+   IDEA a restaurant: the kitchen's tally (what the analyst sees) against the diners' tickets (what it never sees)
+   PICTURE a dining room of 20 diners with their order tickets, beside the tally and the square of all tallies
+   COLOUR white ground and ink; dishes gold, beef brown, frog green; rational prussian, irrational carmine
+   TYPE Literata for headings, prose and maths; Inter for labels and numbers
+   LAYOUT laptop: title across, room left, tally and square right, narration under; phone: title, room, square, narration */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111316);--ink:light-dark(#14161b,#ecebe7);--mut:light-dark(#5a5e6c,#a6a9b2);
+--line:light-dark(#e1e2e7,#2c2f36);--sf:light-dark(#f3f3f5,#191b20);--card:light-dark(#ffffff,#1e2026);
+--ck:light-dark(#d79a00,#f2b632);--st:light-dark(#7b3b26,#d4927a);--fr:light-dark(#3a8a35,#6fc469);
+--ra:light-dark(#0b4f8a,#7fb2ea);--ir:light-dark(#c1121f,#ff6f76);
+--onck:#1d1500;--onst:light-dark(#ffffff,#1d0f09);--onfr:light-dark(#ffffff,#0a1a09)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:12px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--ra)}
+.ui,.lbl,button,.num{font-family:Inter,system-ui,sans-serif}
+.lede{font-size:18px;color:var(--ink);max-width:72ch;margin-top:12px}
+.by{font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mut);margin-top:8px}
+.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 40px;align-items:start;margin-bottom:22px}
+.guide{font:14px/1.45 Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-self:stretch}
+.guide dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:8px 0 0}
+.guide dt{font-weight:600}.guide dd{margin:0}
+.guide .chip{width:22px;height:22px;display:inline-grid;vertical-align:middle;font-size:13px}
+.guide .sw{vertical-align:-2px;margin-right:2px}
+.left{display:grid;gap:14px;align-content:start}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font:14px/1.4 Inter,system-ui,sans-serif;color:var(--mut)}
+.key span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.room{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-content:start;perspective:900px}
+.dn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px 6px;display:grid;justify-items:center;gap:5px}
+.dn.flip{animation:flip .56s ease both}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.who{width:26px;height:26px;fill:var(--mut);transition:fill .3s}
+.dn.r .who{fill:var(--ra)}.dn.i .who{fill:var(--ir)}
+.tk{display:flex;gap:6px}
+.chip{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 13px/1 Inter,system-ui,sans-serif;background:var(--sf);color:var(--mut);border:1px dashed var(--line)}
+.chip.c{background:var(--ck);color:var(--onck);border:0}.chip.s{background:var(--st);color:var(--onst);border:0}.chip.f{background:var(--fr);color:var(--onfr);border:0}
+.cap{display:flex;gap:6px;font:600 13px/1 Inter,system-ui,sans-serif;color:var(--mut)}
+.cap span{width:28px;text-align:center}
+.side{display:flex;flex-direction:column;gap:14px}
+.side .fig{flex:1 1 auto}
+.seg[hidden],[hidden]{display:none!important}
+.tally{display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px;align-items:center;font:14px/1.3 Inter,system-ui,sans-serif}
+.trow small{font-size:13px;color:var(--mut)}
+.bar{display:flex;height:26px;border-radius:7px;overflow:hidden;background:var(--sf)}
+.bar i{display:grid;place-items:center;font:600 13px/1 Inter,system-ui,sans-serif;font-style:normal;transition:flex-basis .5s ease;white-space:nowrap;overflow:hidden}
+.bar .c{background:var(--ck);color:var(--onck)}.bar .s{background:var(--st);color:var(--onst)}.bar .f{background:var(--fr);color:var(--onfr)}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.range{font:15px/1.4 Inter,system-ui,sans-serif}
+.range b{font-weight:600}
+.narr{border-top:1px solid var(--line);padding-top:14px}
+.nhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;margin-bottom:8px}
+.narr h3{font-size:22px}
+.narr p{margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font-size:15px;font-weight:500;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ra);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[disabled]{opacity:.4;cursor:default}
+.dots{display:flex;gap:7px}
+.dots span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;padding:3px;gap:3px;background:var(--card)}
+.seg button{border:0;min-height:38px;padding:0 14px;border-radius:19px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab{background:var(--sf)}
+.side .fig{flex:none;aspect-ratio:1/1;min-height:0;max-height:560px}
+.left .narr{border-top:0;padding-top:0;margin-bottom:4px}
+.tbl{display:grid;gap:5px;font:14px/1.3 Inter,system-ui,sans-serif}
+.tr{display:grid;grid-template-columns:52px repeat(4,minmax(0,1fr)) minmax(0,1.5fr);gap:6px;align-items:center;border-radius:10px;padding:0 6px}
+.tr.th{color:var(--mut);font-weight:600;font-size:13px}
+.tr.th .hc{text-align:center;font-size:15px;color:var(--ink)}
+.tr.data{background:var(--sf);border:1px solid var(--line);padding:6px;outline:3px solid transparent;outline-offset:1px}
+.tr.data.flash{animation:fl .8s ease}
+@keyframes fl{25%{outline-color:var(--ink)}100%{outline-color:transparent}}
+.dl{font-weight:600}
+.dc{display:grid;gap:3px;justify-items:center;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mb{display:flex;width:100%;max-width:64px;height:8px;border-radius:4px;overflow:hidden}
+.mb i.c{background:var(--ck)}.mb i.s{background:var(--st)}.mb i.f{background:var(--fr)}
+.tr.row{background:var(--card);border:1px solid var(--line);transition:border-color .3s}
+.tr.row.r{border-color:color-mix(in srgb,var(--ra) 50%,var(--line))}
+.tr.row.i{border-color:color-mix(in srgb,var(--ir) 40%,var(--line))}
+.who2{display:grid;place-items:center}
+.who2 svg{width:26px;height:26px;fill:var(--mut);transition:fill .3s}
+.tr.row.r .who2 svg{fill:var(--ra)}.tr.row.i .who2 svg{fill:var(--ir)}
+.cell{min-height:42px;padding:0;border:0;background:transparent;border-radius:9px;display:grid;place-items:center;cursor:default;font:inherit;color:inherit}
+.puzon .cell{cursor:pointer}
+.puzon .cell:hover{background:var(--sf)}
+.cell.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.cell .chip{position:relative;width:30px;height:30px;font-size:14px}
+.st{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.tr.row.r .stt{color:var(--ra);font-weight:600}.tr.row.i .stt{color:var(--ir);font-weight:600}
+.bdg{font-style:normal;display:none}
+.why .bdg{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ck);color:var(--onck);font-weight:600;flex:none}
+.why [data-k=sf]{opacity:.28}
+.why .hc[data-k=cs],.why .hc[data-k=cf],.why .hc[data-k=csf]{text-decoration:underline 3px var(--ck);text-underline-offset:5px}
+.puz{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:12px}
+.puz #puzmsg{flex:1 1 240px;font-size:15px}
+.meter{display:grid;gap:5px;font:14px/1.45 Inter,system-ui,sans-serif;margin-bottom:12px}
+.mtr{position:relative;height:16px;border-radius:8px;background:light-dark(#eceef2,#24272e);display:flex;overflow:hidden}
+.mtr i{height:100%;transition:width .4s}
+.mtr b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:66.67%}
+@media(max-width:560px){.tr{grid-template-columns:34px repeat(4,minmax(0,1fr))}.tr>.st,.tr>.stx{display:none}.cell .chip{width:28px;height:28px}}
+.labg{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;margin-top:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ctrl{display:grid;gap:4px;margin-bottom:12px}
+.ctrl .lbl{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctrl .lbl b{font-weight:600;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--a) var(--v),var(--b) var(--v))}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--a) var(--v),var(--b) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--card);border:2px solid var(--ink);margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}
+.tri{min-height:230px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.presets{margin-top:20px;font-size:15px}
+.ctlbar{margin-top:18px;padding:14px 18px}
+.ctlgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 28px}
+.ctlgrid .ctrl{margin-bottom:0}
+@media(min-width:681px) and (min-height:620px){.ctlbar{position:sticky;top:0;z-index:5;border-color:var(--mut)}}
+.split2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:16px;align-items:start}
+.mnav,.mread{display:none}
+@media(min-width:721px){.side{position:sticky;top:12px;align-self:start}}
+@media(max-width:720px){.left{display:block}.left>*+*{margin-top:12px}.nhead .ctl button{display:none}
+.side .fig{width:100%;max-width:420px;margin-inline:auto}
+.mnav{display:flex;position:sticky;bottom:0;z-index:6;gap:8px;align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;margin-top:0}
+.mnav #mstep{flex:1;font-size:14px;color:var(--mut)}
+.mnav button{min-height:44px}}
+@media(max-width:680px){.mread{display:grid;gap:2px;position:sticky;bottom:0;z-index:6;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.mread b{font-variant-numeric:tabular-nums}}
+.split2.one{grid-template-columns:minmax(0,1fr)}
+.lab .verdict{min-height:6.6em;align-content:start}
+@media(max-width:900px){.ctlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.split2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.split2.one{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.split2{grid-template-columns:minmax(0,1fr)}.lab .verdict{min-height:0}}
+@media(max-width:560px){.ctlgrid{grid-template-columns:minmax(0,1fr)}}
+.labg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;margin-top:18px;align-items:start}
+.split{position:relative;height:40px;touch-action:none;cursor:pointer;margin-top:2px}
+.split i{position:absolute;top:15px;height:10px}
+.split i.c{background:var(--ck);border-radius:5px 0 0 5px}.split i.s{background:var(--st)}.split i.f{background:var(--fr);border-radius:0 5px 5px 0}
+.split .hd{position:absolute;top:8px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--card);border:2px solid var(--ink);cursor:grab}
+@media(max-width:900px){.labg2{grid-template-columns:minmax(0,1fr)}}
+.presets>p.small{margin:4px 0 8px}
+#predesc{margin:12px 0 0;font-size:15px;max-width:80ch;min-height:2.9em}
+.pre button{font-size:14px;min-height:40px;padding:0 13px}
+.pre button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.verdict{display:grid;gap:10px}
+.verdict h3{font-size:clamp(22px,2.6vw,28px)}
+.share{position:relative;height:34px;border-radius:8px;background:light-dark(#eceef2,#24272e);overflow:hidden}
+.share i{position:absolute;top:0;bottom:0;background:var(--ra);opacity:.9;transition:left .4s,width .4s}
+.share span{position:absolute;top:0;bottom:0;display:grid;place-items:center;font:600 13px/1 Inter,system-ui,sans-serif;padding:0 8px}
+.ticks{display:flex;justify-content:space-between;font:13px/1 Inter,system-ui,sans-serif;color:var(--mut);margin-top:4px}
+.res{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:18px}
+.crowd{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(2px,.5vw,4px);margin:12px 0}
+.crowd span{aspect-ratio:1;border-radius:50%;background:var(--mut);transition:background-color .35s ease}
+.crowd span.r{background:var(--ra)}.crowd span.i{background:var(--ir)}
+.types{display:grid;gap:6px;font:14px/1.35 Inter,system-ui,sans-serif}
+.ty{display:grid;grid-template-columns:auto minmax(0,1fr) 3.6em;gap:10px;align-items:center}
+.ty .tk{gap:3px}.ty .chip{width:22px;height:22px;font-size:13px}
+.ty .w{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ty .nm{display:grid;gap:3px}
+.ty .nm small{font-size:13px;color:var(--mut)}
+.mini{height:5px;border-radius:3px;background:var(--ra)}
+.ty.i .mini{background:var(--ir)}
+.thead{display:grid;grid-template-columns:auto minmax(0,1fr) 3.6em;gap:10px;font:600 13px/1.2 Inter,system-ui,sans-serif;color:var(--mut);align-items:end}
+.thead .w{text-align:right}
+.thead .tk{gap:3px}.thead .tk span{width:22px;text-align:center}
+.gauge{display:grid;gap:4px;margin-bottom:12px;font:14px/1.4 Inter,system-ui,sans-serif}
+.gt{position:relative;height:14px;border-radius:7px;background:light-dark(#eceef2,#24272e)}
+.gt i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--ra);transition:width .3s}
+.gt i.over{background:var(--ir)}
+.gt b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);left:66.67%}
+.small{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--mut)}
+.ok{color:var(--ra);font-weight:600}.bad{color:var(--ir);font-weight:600}
+.bm{font:14px/1.45 Inter,system-ui,sans-serif;display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.formal .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px;margin-top:18px}
+.thm{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px}
+.thm p{margin:0 0 8px}.thm p:last-child{margin:0}
+.thm .lbl{font:600 14px/1.4 Inter,system-ui,sans-serif;display:block;margin-bottom:6px}
+.m{font-style:italic}
+.eq{font-size:19px;text-align:center;margin:10px 0 12px;overflow-x:auto;white-space:nowrap}
+ol.steps{padding-left:1.3em;margin:0}
+ol.steps li{margin-bottom:10px;max-width:68ch}
+.foot{border-top:1px solid var(--line);font:14px/1.5 Inter,system-ui,sans-serif;color:var(--mut)}
+@media(max-width:900px){.head{grid-template-columns:minmax(0,1fr)}.labg{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:minmax(0,1fr)}.formal .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.room{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.trow{grid-template-columns:minmax(0,1fr)}.chip{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){.dn.flip{animation:none}.bar i,.share i,.crowd span,.gt i,.who{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<div class="head">
+<div>
+<h1>Same data, different diners</h1>
+<p class="lede">Choice data record how often each dish is ordered from each menu, never who ordered what. So a room of perfect preference maximizers and a room where nobody maximizes anything can leave the same choice data. Caliari and Petri show exactly when: when tastes are sufficiently uncorrelated.</p>
+<p class="by">An explorable companion to Daniele Caliari &amp; Henrik Petri, <a href="https://arxiv.org/abs/2403.10208">Irrational Random Utility Models</a>. Everything on this page is computed live.</p>
+</div>
+<div class="guide" aria-label="How to read this page">
+<b class="ui">How to read this page</b>
+<dl>
+<dt>Dishes</dt><dd><b class="chip c">c</b> chicken, <b class="chip s">s</b> steak, <b class="chip f">f</b> frogs' legs</dd>
+<dt>Menus</dt><dd>strings of dishes, as in the paper: <b>cs</b> = {c, s}, <b>csf</b> = {c, s, f}</dd>
+<dt>Data</dt><dd><span class="m">ρ</span>(<span class="m">x</span>, <span class="m">A</span>): share of diners ordering <span class="m">x</span> from menu <span class="m">A</span>, the column counts of the table. All the analyst sees.</dd>
+<dt>Diner</dt><dd>a row of the table: one order per menu (a choice function)</dd>
+<dt>Type</dt><dd><i class="sw" style="background:var(--ra)"></i> rational: orders follow one ranking, e.g. c ≻ s ≻ f<br><i class="sw" style="background:var(--ir)"></i> irrational: no ranking fits (Sen's α fails)</dd>
+<dt>Room</dt><dd>a population of diners (a random choice model). All rational: a RUM. All irrational: an RNUM. Both possible: an irrational RUM.</dd>
+</dl>
+</div>
+</div>
+
+<div class="stage" id="story">
+<div class="left">
+<div class="narr">
+<div class="nhead"><h3 id="nt"></h3>
+<div class="ctl"><div class="dots" id="dots" aria-hidden="true"></div><button id="back">Back</button><button id="next" class="pri">Next</button></div></div>
+<p id="np" aria-live="polite"></p>
+<div class="puz ui" id="puz" hidden>
+<span id="puzmsg" aria-live="polite"></span>
+<button id="undo">Undo</button><button id="reset">Reset</button><button id="solve" class="pri">Show the best shuffle</button>
+</div>
+</div>
+<div class="tbl" id="tbl" aria-label="The room as a table: rows are diners, columns are menus"></div>
+<div class="mnav ui" id="mnav"><span id="mstep"></span><button id="mback">Back</button><button id="mnext" class="pri">Next</button></div>
+</div>
+<div class="side">
+<div class="fig" id="sqfig"><svg id="sq" role="img" aria-label="Every possible data set as a point: rational rooms on the diagonal, irrational rooms on the anti-diagonal"></svg></div>
+<div class="range" id="sqrange"></div>
+<div id="meters" hidden></div>
+<div class="ui small" id="roomlbl" hidden style="margin-bottom:-6px">Room shown in the table:</div>
+<div class="seg ui" id="roomseg" hidden>
+<button data-r="min" aria-pressed="true">Fewest rational</button>
+<button data-r="max" aria-pressed="false">Most rational</button>
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<section class="band lab" id="lab">
+<div class="wrap">
+<h2>Let anyone order frogs' legs, and three inequalities decide it</h2>
+<p>Now every dish can be ordered from every menu. There are four menus: the pairs cs, cf and sf, and csf with all three. A diner's row lists one order per menu, so there are 2 × 2 × 2 × 3 = 24 possible rows: 6 rational, one per ranking of the dishes, and 18 irrational. Start from an example data set or set the shares yourself. The page then solves a linear program for the room with the fewest and the room with the most rational diners that produce exactly that data.</p>
+<div class="presets ui">
+<b>Start from an example data set</b>
+<p class="small">Each example is a different data set ρ: a share for every dish on every menu. Picking one sets all the controls below at once, and you can then adjust any of them.</p>
+<div class="pre" id="pre"></div>
+<p id="predesc" aria-live="polite"></p>
+</div>
+<div class="panel ui ctlbar" aria-label="Set the choice data">
+<b style="display:block;font-size:15px;margin-bottom:8px">Adjust the data</b>
+<div class="ctlgrid">
+<div class="ctrl"><div class="lbl"><span><b>ρ(·, cs)</b> chicken or steak</span><b id="v-cs"></b></div><input type="range" id="r-cs" min="0" max="1" step="0.01" aria-label="Share ordering chicken from chicken or steak" style="--a:var(--ck);--b:var(--st)"></div>
+<div class="ctrl"><div class="lbl"><span><b>ρ(·, cf)</b> chicken or frogs' legs</span><b id="v-cf"></b></div><input type="range" id="r-cf" min="0" max="1" step="0.01" aria-label="Share ordering chicken from chicken or frogs' legs" style="--a:var(--ck);--b:var(--fr)"></div>
+<div class="ctrl"><div class="lbl"><span><b>ρ(·, sf)</b> steak or frogs' legs</span><b id="v-sf"></b></div><input type="range" id="r-sf" min="0" max="1" step="0.01" aria-label="Share ordering steak from steak or frogs' legs" style="--a:var(--st);--b:var(--fr)"></div>
+<div class="ctrl"><div class="lbl" style="flex-wrap:wrap"><span><b>ρ(·, csf)</b> all three: drag the two dividers</span><b id="v-t"></b></div>
+<div class="split" id="split"><i class="c"></i><i class="s"></i><i class="f"></i><span class="hd" id="h1" tabindex="0" role="slider" aria-label="Divider between chicken and steak, menu csf"></span><span class="hd" id="h2" tabindex="0" role="slider" aria-label="Divider between steak and frogs' legs, menu csf"></span></div></div>
+</div>
+</div>
+<div class="verdict" aria-live="polite" style="margin-top:20px">
+<h3 id="vt"></h3>
+<p class="small" id="vp" style="margin:0"></p>
+</div>
+<div class="split2">
+<div class="panel">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
+<b class="ui" style="font-size:15px">The room behind this data</b>
+<div class="seg ui" id="labseg"><button data-r="min" aria-pressed="true">Fewest rational</button><button data-r="max" aria-pressed="false">Most rational</button></div>
+</div>
+<p class="small" style="margin:8px 0 0">Each dot is one of 100 diners, blue if rational and red if not. The room is recomputed as you change the data. The toggle switches between the room with the fewest and the room with the most rational diners for the same data.</p>
+<div class="crowd" id="crowd"></div>
+<p class="ui" style="margin:0 0 6px;font-size:15px">This room: <b id="roomshare"></b> rational. Across all rooms with this data, the rational share runs over the blue range (its left end is 1 − 𝕀(ρ), Proposition 5.6):</p>
+<div class="share" id="share" aria-label="Range of rational shares"><i></i></div>
+<div class="ticks"><span>0% rational</span><span>50%</span><span>100% rational</span></div>
+</div>
+<div class="panel">
+<b class="ui" style="font-size:15px">Correlation bounds</b>
+<p class="small" style="margin:4px 0 12px">One bound per ranking <span class="m">P</span>: <span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) adds how often the data pick <span class="m">P</span>'s choice on every menu except the one of its two worst dishes. With three dishes, twin rankings share a sum, so there are three bounds. A fully irrational room exists exactly when each <span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) ≤ 2 (Theorem 5.1); an excess is a share of diners who must hold <span class="m">P</span> or its twin.</p>
+<div id="gauges"></div>
+<b class="ui" style="font-size:15px">Regularity</b>
+<p class="small" style="margin:4px 0 8px">With three dishes, a fully rational room exists exactly when regularity holds: adding a dish to a menu never raises another dish's share, so ρ(<span class="m">x</span>, <span class="m">xy</span>) ≥ ρ(<span class="m">x</span>, csf) for each dish <span class="m">x</span> and each pair <span class="m">xy</span> containing it. That is six inequalities. They are the Block–Marschak conditions here: with three alternatives the remaining Block–Marschak inequalities follow from regularity.</p>
+<ul class="bm" id="bm"></ul>
+</div>
+</div>
+<div class="split2 one">
+<div class="panel">
+<b class="ui" style="font-size:15px">Who is in the room shown</b>
+<div class="thead" style="margin-top:10px"><div class="tk"><span>cs</span><span>cf</span><span>sf</span><span>csf</span></div><span>Row: order from each menu, and what it means</span><span class="w">share</span></div>
+<div class="types" id="types" style="margin-top:6px"></div>
+</div>
+</div>
+<div class="mread ui" id="mread" aria-hidden="true"></div>
+</div>
+</section>
+
+<section class="band formal">
+<div class="wrap">
+<h2>Correlation bounds characterize irrational representations</h2>
+<p>The formal layer, as stated in the paper. Becker (1962) observed that aggregate demand can be well behaved even when every consumer is erratic; this is the stochastic-choice version of that observation, with an exact frontier.</p>
+<div class="cols">
+<div>
+<h3>Setup</h3>
+<p><span class="m">X</span> is a finite set of <span class="m">N</span> alternatives and 𝒜 a collection of <span class="m">K</span> menus containing every menu of two and three alternatives. A stochastic choice function <span class="m">ρ</span>(<span class="m">a</span>, <span class="m">A</span>) gives the probability that <span class="m">a</span> is chosen from <span class="m">A</span>. A choice function <span class="m">c</span> picks one alternative from every menu; it is <em>rational</em> if it maximizes a strict preference <span class="m">P</span>, which with this domain is equivalent to Sen's property α. A random choice model is a distribution <span class="m">μ</span> over choice functions. On this page a diner is a choice function, a room is a random choice model, and the choice data is <span class="m">ρ</span>.</p>
+<p>A <strong>RUM</strong> puts all mass on rational choice functions, a <strong>random non-utility model (RNUM)</strong> puts all mass on irrational ones, and <span class="m">ρ</span> is an <strong>irrational RUM</strong> if it has both representations.</p>
+<h3 style="margin-top:20px">The bounds</h3>
+<p>For a preference <span class="m">P</span>, drop the menu made of its two worst alternatives: 𝒜(<span class="m">P</span>) has <span class="m">K</span> − 1 menus. Measure how much of the data lines up with <span class="m">P</span>:</p>
+<div class="eq"><span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) = Σ<sub><span class="m">A</span> ∈ 𝒜(<span class="m">P</span>)</sub> <span class="m">ρ</span>(<span class="m">c<sub>P</sub></span>(<span class="m">A</span>), <span class="m">A</span>) ≤ <span class="m">K</span> − 2 &nbsp; for every <span class="m">P</span>.</div>
+<p>In the dinner, <span class="m">N</span> = 3 and <span class="m">K</span> = 4. Preferences that share a top dish give the same sum, so the six bounds are three inequalities, one per pair of twin rankings. For <span class="m">P</span> with top dish <span class="m">x</span>: <span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) = <span class="m">ρ</span>(<span class="m">x</span>, csf) + <span class="m">ρ</span>(<span class="m">x</span>, <span class="m">xy</span>) + <span class="m">ρ</span>(<span class="m">x</span>, <span class="m">xz</span>) ≤ 2. These are the gauges in the lab.</p>
+</div>
+<div>
+<div class="thm"><span class="lbl">Theorem 5.1</span><p>A stochastic choice function has an RNUM representation if and only if it satisfies the correlation bounds.</p></div>
+<div class="thm"><span class="lbl">Theorem 5.2</span><p>Let <span class="m">ρ</span> have a RUM representation. Then <span class="m">ρ</span> is an irrational RUM if and only if it satisfies the correlation bounds.</p></div>
+<div class="thm"><span class="lbl">Corollaries 5.3 and 5.4</span><p>If some preference has mass above (<span class="m">K</span> − 2)/(<span class="m">K</span> − 1), which is 2/3 with three dishes, the RUM is not irrational. If every preference has mass at most 1/4, it is. Try the lab presets “Two opposite tastes” (exactly 2/3, on the frontier) and “A dominant taste” (70%).</p></div>
+</div>
+</div>
+
+<h3 style="margin-top:12px">Why it works</h3>
+<div class="cols" style="margin-top:8px">
+<ol class="steps">
+<li><strong>Necessity is a Fréchet bound.</strong> For events <span class="m">E</span><sub>1</sub>, …, <span class="m">E<sub>m</sub></span>, Σ π(<span class="m">E<sub>j</sub></span>) − (<span class="m">m</span> − 1) ≤ π(∩ <span class="m">E<sub>j</sub></span>). Take the events “<span class="m">c</span>(<span class="m">A</span>) = <span class="m">c<sub>P</sub></span>(<span class="m">A</span>)” for <span class="m">A</span> ∈ 𝒜(<span class="m">P</span>). The only choice functions in all of them are <span class="m">c<sub>P</sub></span> and its twin <span class="m">c<sub>Q</sub></span> (<span class="m">P</span> with its two worst alternatives swapped), so <span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) − (<span class="m">K</span> − 2) ≤ <span class="m">μ</span>(<span class="m">c<sub>P</sub></span>) + <span class="m">μ</span>(<span class="m">c<sub>Q</sub></span>) in every representation. An RNUM has no rational mass, so the bound must hold. In step 6 of the story, for <span class="m">P</span> = c ≻ s ≻ f: <span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) = ρ(c, csf) + ρ(c, cs) + ρ(c, cf) = 70% + 70% + 100%, and 240% − 2 = 40% of diners must hold c ≻ s ≻ f or its twin c ≻ f ≻ s.</li>
+<li><strong>Sufficiency: reduce to extreme points.</strong> The bounds are linear, so they cut out a compact convex set; it is enough to represent its extreme points (Lemma 6.2).</li>
+<li><strong>Extreme points bind.</strong> An extreme point either already has an RNUM representation or satisfies some bound with equality (Lemma 6.5).</li>
+</ol>
+<ol class="steps" start="4">
+<li><strong>Binding points split into pairs.</strong> A model at which a bound binds is a mixture of dual models, supported on at most two choice functions, at which the bound still binds (Lemma 6.4).</li>
+<li><strong>Spread the rational mass.</strong> A binding dual model on {<span class="m">c<sub>P</sub></span>, <span class="m">c</span>} is reproduced by the uniform distribution over choice functions that copy <span class="m">c<sub>P</sub></span> everywhere except one menu where they copy <span class="m">c</span>. Each of these “one step away” functions violates α (Lemma 6.3).</li>
+<li><strong>Run it on the dinner.</strong> Start from the binding dual RUM ½ (c ≻ s ≻ f) + ½ (s ≻ c ≻ f). The two rankings disagree only on cs and csf, so the construction produces two one-step-away diners, mixed ½ and ½. They are exactly Luce and Raiffa's flip-floppers from step 3 of the story: c from cs and s from csf, or the reverse.</li>
+</ol>
+</div>
+<div class="thm" style="margin-top:18px"><span class="lbl">Proposition 5.6 (arXiv version): how irrational can a population be?</span><p>Let <span class="m">𝕀</span>(<span class="m">ρ</span>) = 1 − max{0, max<sub><span class="m">P</span></sub> (<span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) − (<span class="m">K</span> − 2))}. Then <span class="m">𝕀</span>(<span class="m">ρ</span>) is the largest share of irrational types in any representation of <span class="m">ρ</span>, so the smallest rational share is max{0, max<sub><span class="m">P</span></sub> (<span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) − (<span class="m">K</span> − 2))}. Step 1 above gives the lower bound; the proposition shows it is attained. In the lab this is the left end of the range bar, max{0, max<sub><span class="m">P</span></sub> <span class="m">C<sub>P</sub></span>(<span class="m">ρ</span>) − 2} with <span class="m">K</span> = 4. See Section 5.1 of the <a href="https://arxiv.org/abs/2403.10208">arXiv version</a>.</p></div>
+</div>
+</section>
+
+<footer class="band foot">
+<div class="wrap">Pilot explorable for economic theory. Dish example after Luce &amp; Raiffa (1957), as used in the paper's Example 1. Paper: Caliari &amp; Petri, <a href="https://arxiv.org/abs/2403.10208">arXiv:2403.10208</a>.</div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const NAME = {c:'chicken', s:'steak', f:"frogs' legs"};
+const CAP = {c:'Chicken', s:'Steak', f:"Frogs' legs"};
+const L = {c:'c', s:'s', f:'f'};
+const MENU = {cs:['c','s'], cf:['c','f'], sf:['s','f'], csf:['c','s','f']};
+const MK = ['cs','cf','sf','csf'];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pct = v => { const x = Math.round(v * 1000) / 10; return (Math.abs(x) < 0.05 ? 0 : x) + '%'; };
+const chip = (d, extra='') => `<b class="chip ${d}" ${extra}>${d ? L[d] : '?'}</b>`;
+
+/* ---------- the 24 ordering patterns ---------- */
+const TYPES = [];
+for (const a of MENU.cs) for (const b of MENU.cf) for (const d of MENU.sf) for (const t of MENU.csf) {
+  const ch = {cs:a, cf:b, sf:d, csf:t};
+  const rat = ['cs','cf','sf'].every(m => !MENU[m].includes(t) || ch[m] === t);
+  TYPES.push({ch, rat, vec:[a==='c'?1:0, b==='c'?1:0, d==='s'?1:0, t==='c'?1:0, t==='s'?1:0]});
+}
+const pairKey = (x, y) => MK.find(k => k.length === 2 && MENU[k].includes(x) && MENU[k].includes(y));
+for (const T of TYPES) {
+  const ch = T.ch, t = ch.csf;
+  if (T.rat) {
+    const rest = ['c','s','f'].filter(x => x !== t);
+    const second = ch[pairKey(rest[0], rest[1])];
+    const third = rest.find(x => x !== second);
+    T.rank = t + second + third;
+    T.name = `${t} ≻ ${second} ≻ ${third}`;
+    T.why = 'rational: always orders the highest-ranked dish on the menu';
+  } else {
+    const wins = {c:0, s:0, f:0};
+    ['cs','cf','sf'].forEach(k => wins[ch[k]]++);
+    if (wins.c === 1 && wins.s === 1) {
+      const x = ch.cs, y = MENU.cs.find(z => z !== x);
+      T.name = `pairs cycle: ${x} over ${y}, ${y} over f, f over ${x}`;
+      T.why = 'irrational: no ranking fits the three pairs';
+    } else {
+      const k = ['cs','cf','sf'].find(k => MENU[k].includes(t) && ch[k] !== t);
+      T.name = `orders ${t} from csf, but ${ch[k]} from ${k}`;
+      T.why = `irrational: drops ${t} on the smaller menu ${k} (violates α)`;
+    }
+  }
+}
+const RANKT = r => TYPES.find(T => T.rat && T.rank === r);
+
+/* ---------- LP: minimise c.x s.t. A x = b, x >= 0 (two-phase simplex, Bland) ---------- */
+// LP-START
+function simplexMin(c, A, b) {
+  const m = A.length, n = c.length, W = n + m + 1, E = 1e-10;
+  const T = A.map((row, i) => { const r = new Array(W).fill(0); row.forEach((v, j) => r[j] = v); r[n + i] = 1; r[W - 1] = b[i]; return r; });
+  const basis = Array.from({length: m}, (_, i) => n + i);
+  const pivot = (r, k) => {
+    const pr = T[r], pv = pr[k];
+    for (let j = 0; j < W; j++) pr[j] /= pv;
+    for (let i = 0; i < m; i++) if (i !== r) { const f = T[i][k]; if (Math.abs(f) > E) for (let j = 0; j < W; j++) T[i][j] -= f * pr[j]; }
+    basis[r] = k;
+  };
+  const run = (cost, lim) => {
+    for (let it = 0; it < 2000; it++) {
+      let k = -1;
+      for (let j = 0; j < lim; j++) {
+        if (basis.includes(j)) continue;
+        let rc = cost[j];
+        for (let i = 0; i < m; i++) rc -= cost[basis[i]] * T[i][j];
+        if (rc < -1e-9) { k = j; break; }
+      }
+      if (k < 0) return;
+      let r = -1, best = Infinity;
+      for (let i = 0; i < m; i++) if (T[i][k] > 1e-9) {
+        const q = T[i][W - 1] / T[i][k];
+        if (q < best - 1e-12 || (Math.abs(q - best) <= 1e-12 && basis[i] < basis[r])) { best = q; r = i; }
+      }
+      if (r < 0) return;
+      pivot(r, k);
+    }
+  };
+  const c1 = new Array(W - 1).fill(0); for (let i = 0; i < m; i++) c1[n + i] = 1;
+  run(c1, W - 1);
+  for (let i = 0; i < m; i++) if (basis[i] >= n) { const k = [...Array(n).keys()].find(j => Math.abs(T[i][j]) > 1e-9); if (k !== undefined) pivot(i, k); }
+  const c2 = new Array(W - 1).fill(0); c.forEach((v, j) => c2[j] = v);
+  run(c2, n);
+  const x = new Array(n).fill(0); basis.forEach((j, i) => { if (j < n) x[j] = Math.max(0, T[i][W - 1]); });
+  return x;
+}
+// LP-END
+const AEQ = [0,1,2,3,4].map(r => TYPES.map(T => T.vec[r])).concat([TYPES.map(() => 1)]);
+const bvec = R => [R.cs, R.cf, R.sf, R.t[0], R.t[1], 1];
+const ratShare = mu => mu.reduce((a, w, i) => a + (TYPES[i].rat ? w : 0), 0);
+const solveRooms = R => {
+  const b = bvec(R);
+  const lo = simplexMin(TYPES.map(T => T.rat ? 1 : 0), AEQ, b);
+  const hi = simplexMin(TYPES.map(T => T.rat ? -1 : 0), AEQ, b);
+  return {min: lo, max: hi, lo: ratShare(lo), hi: ratShare(hi)};
+};
+const alloc = (ws, N) => {
+  const raw = ws.map(w => w * N), fl = raw.map(Math.floor);
+  let rem = N - fl.reduce((a, v) => a + v, 0);
+  raw.map((r, i) => [r - fl[i], i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, rem)).forEach(([, i]) => fl[i]++);
+  return fl;
+};
+
+/* ---------- story: the room as a table ---------- */
+const NR = 10, COLS = ['cs','cf','sf','csf'];
+const S = {step:0, p:.5, q:.5, free:false, pick:'min', note:''};
+let rows = [], hidden = true, busy = false, token = 0, sel = null, hist = [];
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+const mk = (P, Q, mode) => {
+  let a, d;
+  if (mode === 'max') { a = Math.min(P, Q); d = Math.min(NR - P, NR - Q); }
+  else { a = Math.max(0, P + Q - NR); d = NR - P - Q + a; }
+  const out = [], add = (n, cs, csf) => { for (let k = 0; k < n; k++) out.push({cs, cf:'c', sf:'s', csf}); };
+  add(a, 'c', 'c'); add(P - a, 'c', 's'); add(Q - a, 's', 'c'); add(d, 's', 's');
+  return out;
+};
+const isRat = Rw => ['cs','cf','sf'].every(m => !MENU[m].includes(Rw.csf) || Rw[m] === Rw.csf);
+const rankOf = Rw => { const t = Rw.csf, rest = ['c','s','f'].filter(x => x !== t), sec = Rw[pairKey(rest[0], rest[1])]; return `${t} ≻ ${sec} ≻ ${rest.find(x => x !== sec)}`; };
+const cnt = (k, x) => rows.filter(Rw => Rw[k] === x).length;
+const STEPS = [
+  {t:'1. The data', x:"Luce and Raiffa's dinner, with ten diners. Each row of the table is a diner and each column a menu: cs, cf, sf and csf. A cell is what that diner orders from that menu. The analyst never sees the cells, only the counts in each column (the grey row): that is the choice data ρ. Here 5 of 10 order c from cs, 5 order c from csf, and nobody orders f."},
+  {t:'2. A fully rational room (a RUM)', x:"One way to fill in the cells: five diners rank c ≻ s ≻ f and five rank s ≻ c ≻ f. Each row follows one ranking, so every diner is rational, and the column counts match the data."},
+  {t:'3. Swap within a column', x:"Now swap orders between diners inside the csf column. A swap changes two rows but no column count, so the data cannot see it. After five swaps each diner orders c from cs but s from csf, or the reverse: nobody is rational. Each new diner copies one ranking on every menu but one, where it copies the other; that is the recipe in Lemma 6.3."},
+  {t:'4. Change the data', x:"Now 7 of 10 order c from cs and 7 of 10 from csf. A fully rational room still fits: seven diners rank c ≻ s ≻ f and three rank s ≻ c ≻ f."},
+  {t:'5. Your turn: make everyone irrational', x:"Click a cell, then another cell in the same column, to swap their orders. The column counts never change. How few rational diners can you get?"},
+  {t:'6. Why you get stuck', x:"Count the c's in columns cs, cf and csf: 7 + 10 + 7 = 24. A row with c in all three is rational with c on top, whatever it orders from sf (c ≻ s ≻ f or c ≻ f ≻ s). So an irrational row holds at most two of these c's: room for 20 in ten rows. The 4 extra c's force at least 4 rational rows. This count is the correlation bound for P = c ≻ s ≻ f and its twin c ≻ f ≻ s: Cₚ(ρ) = ρ(c, cs) + ρ(c, cf) + ρ(c, csf) ≤ 2, and the excess, 40%, is the smallest possible rational share (Proposition 5.6)."},
+  {t:'7. Explore', x:"Every data set is a point (ρ(c, csf), ρ(c, cs)) in the square, in steps of one diner. Fully rational rooms reach the blue diagonal, fully irrational rooms the red one, and the two meet only at 50/50. Drag the point, swap cells yourself, or switch between the rooms with the fewest and the most rational diners."}
+];
+const PUZ = 4, WHY = 5, FREE = 6;
+const tbl = $('#tbl');
+tbl.innerHTML = `<div class="tr th"><span>Diner</span>${COLS.map(k => `<span class="hc" data-k="${k}">${k}</span>`).join('')}<span class="stx">Type</span></div>` +
+  `<div class="tr data" id="datarow"><span class="dl">Data</span>${COLS.map(k => `<span class="dc" data-k="${k}"></span>`).join('')}<span class="stx small">the analyst sees only this row</span></div>` +
+  Array.from({length:NR}, (_, r) => `<div class="tr row"><span class="who2"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="9" r="6.5"/><path d="M3 30c0-8 5.5-12.5 12-12.5S27 22 27 30z"/></svg></span>${COLS.map(k => `<button class="cell" data-r="${r}" data-k="${k}"><b class="chip"></b></button>`).join('')}<span class="st"><i class="bdg" title="c's in cs, cf and csf"></i><span class="stt"></span></span></div>`).join('');
+const rowEls = [...tbl.querySelectorAll('.tr.row')];
+const cellEl = (r, k) => rowEls[r].querySelector(`.cell[data-k="${k}"]`);
+const minRat = () => Math.abs(cnt('cs','c') + cnt('csf','c') - NR);
+const puzMsg = () => {
+  if (S.note) return S.note;
+  const nr = rows.filter(isRat).length, lo = minRat();
+  if (nr === lo) return lo ? `Rational diners: ${nr} of 10. That is as low as it goes${S.step === PUZ ? '. Press Next to see why.' : '.'}` : 'Rational diners: 0 of 10. Nobody is rational.';
+  return `Rational diners: ${nr} of 10. ` + (sel ? `Now click another cell in column ${sel.k}.` : 'Click a cell, then another in the same column.');
+};
+const meters = () => `<b class="ui" style="font-size:15px">Pigeonhole count</b>` + ['c','s'].map(x => {
+  const ks = x === 'c' ? ['cs','cf','csf'] : ['cs','sf','csf'];
+  const n = ks.reduce((a, k) => a + cnt(k, x), 0), room = 2 * NR, ex = Math.max(0, n - room), base = Math.min(n, room);
+  const [y, z] = ['c','s','f'].filter(d => d !== x);
+  return `<div class="meter"><span><b>P = ${x} ≻ ${y} ≻ ${z}</b> and its twin ${x} ≻ ${z} ≻ ${y}: ${x}'s in ${ks.join(', ')}: <b>${n}</b>. Irrational rows hold at most 2 each: room for ${room}.</span><div class="mtr"><i style="width:${base / 30 * 100}%;background:var(--${x === 'c' ? 'ck' : 'st'})"></i><i style="width:${ex / 30 * 100}%;background:var(--ra)"></i><b></b></div><span class="${ex ? 'ok' : 'small'}">${ex ? `${ex} extra, so at least ${ex} rows hold ${x} ≻ ${y} ≻ ${z} or ${x} ≻ ${z} ≻ ${y}.` : 'Fits: no rational rows needed.'}</span></div>`;
+}).join('');
+const paint = () => {
+  const P = cnt('cs','c'), Q = cnt('csf','c');
+  S.p = P / NR; S.q = Q / NR;
+  rowEls.forEach((el, r) => {
+    const Rw = rows[r], rat = isRat(Rw);
+    el.classList.toggle('r', !hidden && rat); el.classList.toggle('i', !hidden && !rat);
+    COLS.forEach(k => {
+      const b = cellEl(r, k), ch = b.firstChild, v = hidden ? '' : Rw[k];
+      ch.className = 'chip ' + v; ch.textContent = v || '?';
+      b.classList.toggle('sel', !!sel && sel.r === r && sel.k === k);
+      b.setAttribute('aria-label', `Diner ${r + 1}, menu ${k}: ${v ? NAME[v] : 'hidden'}`);
+    });
+    el.querySelector('.bdg').textContent = ['cs','cf','csf'].filter(k => Rw.cs !== undefined && Rw[k] === 'c').length;
+    el.querySelector('.stt').textContent = hidden ? 'hidden' : rat ? rankOf(Rw) : 'breaks α';
+  });
+  tbl.querySelectorAll('.dc').forEach(el => {
+    const k = el.dataset.k, parts = MENU[k].map(x => [x, cnt(k, x)]).filter(([, n]) => n > 0);
+    el.innerHTML = `<span class="mb">${parts.map(([x, n]) => `<i class="${x}" style="flex:${n}"></i>`).join('')}</span><span>${parts.map(([x, n]) => n + ' ' + x).join(' · ')}</span>`;
+  });
+  tbl.classList.toggle('why', S.step === WHY);
+  tbl.classList.toggle('puzon', S.step === PUZ || S.step === FREE);
+  $('#puzmsg').textContent = puzMsg();
+  const pz = S.step === PUZ || S.step === FREE;
+  $('#mstep').textContent = `Step ${S.step + 1} of ${STEPS.length}` + (pz && !hidden ? ` · ${rows.filter(isRat).length} of 10 rational` : '');
+  $('#mback').disabled = S.step === 0; $('#mnext').disabled = S.step === STEPS.length - 1;
+  $('#mnext').textContent = S.step === 0 ? 'Fill in' : 'Next';
+  ['undo','reset','solve'].forEach(id => $('#' + id).disabled = busy);
+  $('#undo').disabled = busy || !hist.length;
+  $('#meters').innerHTML = meters();
+  const lo = Math.abs(S.p + S.q - 1), hi = 1 - Math.abs(S.p - S.q);
+  $('#sqrange').innerHTML = `Across all rooms that produce this data, the share of rational diners runs from <b>${pct(lo)}</b> to <b>${pct(hi)}</b>.`;
+  drawSq();
+};
+const flashData = () => { const d = $('#datarow'); d.classList.remove('flash'); void d.offsetWidth; d.classList.add('flash'); };
+const swapCells = async (k, r1, r2, anim = true) => {
+  const a = cellEl(r1, k).firstChild, b = cellEl(r2, k).firstChild;
+  const y1 = a.getBoundingClientRect().top, y2 = b.getBoundingClientRect().top;
+  const tmp = rows[r1][k]; rows[r1][k] = rows[r2][k]; rows[r2][k] = tmp;
+  paint();
+  if (!anim || reduce) return;
+  flashData();
+  const opt = {duration:650, easing:'cubic-bezier(.45,0,.25,1)'};
+  a.style.zIndex = b.style.zIndex = 3;
+  a.animate([{transform:`translateY(${y2 - y1}px) scale(1.2)`}, {transform:'none'}], opt);
+  b.animate([{transform:`translateY(${y1 - y2}px) scale(1.2)`}, {transform:'none'}], opt);
+  await sleep(680);
+  a.style.zIndex = b.style.zIndex = '';
+};
+const planSwaps = mode => {
+  const P = cnt('cs','c'), Q = cnt('csf','c');
+  const a = mode === 'max' ? Math.min(P, Q) : Math.max(0, P + Q - NR);
+  const idx = f => rows.map((Rw, i) => f(Rw) ? i : -1).filter(i => i >= 0);
+  const cc = idx(Rw => Rw.cs === 'c' && Rw.csf === 'c').length;
+  let from = [], to = [];
+  if (cc > a) { from = idx(Rw => Rw.cs === 'c' && Rw.csf === 'c').slice(cc - a > 0 ? -(cc - a) : 0); to = idx(Rw => Rw.cs === 's' && Rw.csf === 's').slice(0, cc - a); }
+  else if (cc < a) { from = idx(Rw => Rw.cs === 's' && Rw.csf === 'c').slice(0, a - cc); to = idx(Rw => Rw.cs === 'c' && Rw.csf === 's').slice(0, a - cc); }
+  return from.map((r, i) => [r, to[i]]);
+};
+const shuffleTo = async mode => {
+  const my = ++token; busy = true; sel = null; S.note = ''; paint();
+  for (const [r1, r2] of planSwaps(mode)) { if (my !== token) return; await swapCells('csf', r1, r2); await sleep(140); }
+  if (my === token) { busy = false; paint(); }
+};
+const popChips = () => {
+  if (reduce) return;
+  rowEls.forEach((el, r) => el.querySelectorAll('.chip').forEach((c, k) => c.animate([{transform:'scale(.2)', opacity:0}, {transform:'none', opacity:1}], {duration:380, delay:r * 70 + k * 25, easing:'ease-out', fill:'backwards'})));
+};
+$('#dots').innerHTML = STEPS.map(() => '<span></span>').join('');
+const renderStatic = () => {
+  const st = STEPS[S.step];
+  $('#nt').textContent = st.t; $('#np').textContent = st.x;
+  [...$('#dots').children].forEach((d, i) => d.classList.toggle('on', i === S.step));
+  $('#back').disabled = S.step === 0; $('#next').disabled = S.step === STEPS.length - 1;
+  $('#next').textContent = S.step === 0 ? 'Fill in the cells' : 'Next';
+  $('#puz').hidden = !(S.step === PUZ || S.step === FREE);
+  $('#meters').hidden = S.step < WHY;
+  $('#roomseg').hidden = $('#roomlbl').hidden = S.step !== FREE;
+  paint();
+};
+const goStep = async (n, fwd) => {
+  token++; busy = false; sel = null; hist = []; S.note = '';
+  const prev = S.step; S.step = n; S.free = n === FREE; hidden = n === 0;
+  if (n === 0 || n === 1) rows = mk(5, 5, 'max');
+  else if (n === 2) { if (fwd && prev === 1) { renderStatic(); return shuffleTo('min'); } rows = mk(5, 5, 'min'); }
+  else if (n === 3) rows = mk(7, 7, 'max');
+  else if (n === PUZ) { if (!(fwd && prev === 3)) rows = mk(7, 7, 'max'); }
+  else if (n === WHY) { if (fwd && prev === PUZ) { renderStatic(); return shuffleTo('min'); } rows = mk(7, 7, 'min'); }
+  else rows = mk(5, 5, S.pick);
+  renderStatic();
+  if (n === 1 && fwd && prev === 0) popChips();
+};
+$('#next').addEventListener('click', () => { if (S.step < STEPS.length - 1) goStep(S.step + 1, true); });
+$('#mnext').addEventListener('click', () => $('#next').click());
+$('#mback').addEventListener('click', () => $('#back').click());
+$('#back').addEventListener('click', () => { if (S.step > 0) goStep(S.step - 1, false); });
+tbl.addEventListener('click', async e => {
+  const b = e.target.closest('.cell');
+  if (!b || busy || hidden || !(S.step === PUZ || S.step === FREE)) return;
+  const r = +b.dataset.r, k = b.dataset.k;
+  S.note = '';
+  if (!sel || sel.k !== k) { sel = {r, k}; paint(); return; }
+  if (sel.r === r) { sel = null; paint(); return; }
+  const r1 = sel.r; sel = null;
+  if (rows[r1][k] === rows[r][k]) { S.note = `Both diners order ${NAME[rows[r][k]]} from ${k}, so swapping changes nothing. Try a pair with different orders.`; paint(); return; }
+  hist.push([k, r1, r]); busy = true; await swapCells(k, r1, r); busy = false; paint();
+});
+$('#undo').addEventListener('click', async () => { if (busy || !hist.length) return; const [k, r1, r2] = hist.pop(); busy = true; S.note = ''; await swapCells(k, r1, r2); busy = false; paint(); });
+$('#reset').addEventListener('click', () => { if (busy) return; token++; rows = mk(cnt('cs','c'), cnt('csf','c'), 'max'); hist = []; sel = null; S.note = ''; paint(); });
+$('#solve').addEventListener('click', () => { if (!busy) { hist = []; shuffleTo('min'); } });
+const sq = $('#sq');
+const sqGeom = () => { const W = sq.clientWidth, H = sq.clientHeight, ml = 64, mb = 46, mt = 10, mr = 16; const side = Math.max(60, Math.min(W - ml - mr, H - mt - mb)); const x0 = ml + Math.max(0, (W - ml - mr - side) / 2); return {W, H, side, x0, y0: mt}; };
+const drawSq = () => {
+  const {W, side, x0, y0} = sqGeom(), narrow = W < 400;
+  const X = v => x0 + v * side, Y = v => y0 + (1 - v) * side;
+  const lo = Math.abs(S.p + S.q - 1), hi = 1 - Math.abs(S.p - S.q);
+  sq.innerHTML = `
+  <rect x="${X(0)}" y="${Y(1)}" width="${side}" height="${side}" fill="var(--sf)" stroke="var(--line)"/>
+  ${[0, .5, 1].map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="${Y(0)}" y2="${Y(0) + 5}" stroke="var(--mut)"/><text x="${X(v)}" y="${Y(0) + 20}" text-anchor="middle">${v * 100}%</text><text x="${X(0) - 9}" y="${Y(v) + 4}" text-anchor="end">${v * 100}%</text>`).join('')}
+  <text x="${X(.5)}" y="${Y(0) + 40}" text-anchor="middle">${narrow ? 'ρ(c, csf)' : 'ρ(c, csf): chicken from csf'}</text>
+  <text transform="translate(${X(0) - 52},${Y(.5)}) rotate(-90)" text-anchor="middle">${narrow ? 'ρ(c, cs)' : 'ρ(c, cs): chicken from cs'}</text>
+  <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="var(--ra)" stroke-width="4" stroke-linecap="round"/>
+  <line x1="${X(0)}" y1="${Y(1)}" x2="${X(1)}" y2="${Y(0)}" stroke="var(--ir)" stroke-width="4" stroke-linecap="round"/>
+  <text transform="translate(${X(.22) - 8},${Y(.22) - 8}) rotate(-45)" text-anchor="middle" style="fill:var(--ra);font-weight:600">${narrow ? 'RUM' : 'fully rational rooms (RUM)'}</text>
+  <text transform="translate(${X(.22) + 8},${Y(.78) - 8}) rotate(45)" text-anchor="middle" style="fill:var(--ir);font-weight:600">${narrow ? 'RNUM' : 'fully irrational rooms (RNUM)'}</text>
+  <circle cx="${X(.5)}" cy="${Y(.5)}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="${X(S.q)}" y1="${Y(S.p)}" x2="${X(S.q)}" y2="${Y(0)}" stroke="var(--mut)" stroke-dasharray="3 4"/>
+  <line x1="${X(0)}" y1="${Y(S.p)}" x2="${X(S.q)}" y2="${Y(S.p)}" stroke="var(--mut)" stroke-dasharray="3 4"/>
+  <circle id="pt" cx="${X(S.q)}" cy="${Y(S.p)}" r="${S.free ? 13 : 10}" fill="var(--ink)" fill-opacity=".14"/>
+  <circle cx="${X(S.q)}" cy="${Y(S.p)}" r="7" fill="var(--ink)" tabindex="0" role="slider" aria-label="Data point" aria-valuetext="rho(c, cs) ${pct(S.p)}, rho(c, csf) ${pct(S.q)}" id="ptk"/>
+  ${lo < 1e-9 && hi > 1 - 1e-9 ? `<text x="${X(.5) + 12}" y="${Y(.5) + 4}" style="font-weight:600">irrational RUM</text>` : ''}`;
+};
+const roSq = new ResizeObserver(drawSq); roSq.observe(sq);
+const setSq = (p, q) => {
+  const P = Math.round(Math.min(1, Math.max(0, p)) * NR), Q = Math.round(Math.min(1, Math.max(0, q)) * NR);
+  if (S.step === FREE && P === cnt('cs','c') && Q === cnt('csf','c')) return;
+  token++; busy = false; sel = null; hist = []; S.note = '';
+  rows = mk(P, Q, S.pick); hidden = false;
+  if (S.step !== FREE) { S.step = FREE; S.free = true; renderStatic(); } else paint();
+};
+const setSqFromEvent = e => {
+  const {side, x0, y0} = sqGeom(), r = sq.getBoundingClientRect();
+  setSq(1 - (e.clientY - r.top - y0) / side, (e.clientX - r.left - x0) / side);
+};
+let dragging = false;
+sq.addEventListener('pointerdown', e => { dragging = true; sq.setPointerCapture(e.pointerId); setSqFromEvent(e); });
+sq.addEventListener('pointermove', e => { if (dragging) setSqFromEvent(e); });
+sq.addEventListener('pointerup', () => { dragging = false; });
+sq.addEventListener('keydown', e => {
+  const d = {ArrowRight:[0, .1], ArrowLeft:[0, -.1], ArrowUp:[.1, 0], ArrowDown:[-.1, 0]}[e.key];
+  if (!d) return; e.preventDefault();
+  setSq(S.p + d[0], S.q + d[1]); $('#ptk')?.focus();
+});
+$('#roomseg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.pick = b.dataset.r; [...$('#roomseg').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (S.step === FREE) { hist = []; shuffleTo(S.pick); }
+});
+goStep(0, false);
+
+/* ---------- lab: three dishes ---------- */
+const R = {cs:.5, cf:.5, sf:.5, t:[1/3, 1/3, 1/3]};
+let labPick = 'min', cur = null, preset = 'uniform';
+const rhoFromMu = ws => { const v = [0,0,0,0,0]; ws.forEach(([T, w]) => T.vec.forEach((x, i) => v[i] += x * w)); return {cs:v[0], cf:v[1], sf:v[2], t:[v[3], v[4], 1 - v[3] - v[4]]}; };
+const PRESETS = [
+  ['uniform', 'Uniform tastes', () => rhoFromMu(['csf','cfs','scf','sfc','fcs','fsc'].map(r => [RANKT(r), 1/6]))],
+  ['luce', 'Luce & Raiffa', () => rhoFromMu([[RANKT('csf'), .5], [RANKT('scf'), .5]])],
+  ['opp', 'Two opposite tastes, 2⁄3 vs 1⁄3', () => rhoFromMu([[RANKT('csf'), 2/3], [RANKT('fsc'), 1/3]])],
+  ['dom', 'A dominant taste', () => rhoFromMu([[RANKT('csf'), .7], ...['cfs','scf','sfc','fcs','fsc'].map(r => [RANKT(r), .06])])],
+  ['spread', 'Spread tastes', () => rhoFromMu([['csf', .25], ['scf', .25], ['fcs', .2], ['cfs', .1], ['sfc', .1], ['fsc', .1]].map(([r, w]) => [RANKT(r), w]))],
+  ['decoy', 'Decoy effect', () => ({cs:.4, cf:.5, sf:.5, t:[.6, .3, .1]})],
+  ['both', 'Needs both kinds', () => ({cs:.9, cf:.9, sf:.5, t:[.95, .03, .02]})]
+];
+const PDESC = {"uniform": "Each of the six rankings is held by 1/6 of diners. No ranking has more than 1/4, so Corollary 5.4 says this is an irrational RUM.", "luce": "Half rank c ≻ s ≻ f, half s ≻ c ≻ f: the 50/50 dinner from the story. The bounds for P = c ≻ s ≻ f and P = s ≻ c ≻ f (and their twins) hold with equality: Cₚ = 2.", "opp": "2/3 rank c ≻ s ≻ f and 1/3 rank f ≻ s ≻ c. Then Cₚ = 2 exactly for P = c ≻ s ≻ f, the threshold in Corollary 5.3: raise ρ(c, cs) a little and the bound fails.", "dom": "70% rank c ≻ s ≻ f and each other ranking has 6%. One ranking holds more than 2/3, so by Corollary 5.3 this is not an irrational RUM.", "spread": "Rankings held by 25%, 25%, 20%, 10%, 10% and 10%. None exceeds 1/4, so by Corollary 5.4 this is an irrational RUM.", "decoy": "Adding f to the menu raises chicken's share from ρ(c, cs) = 40% to ρ(c, csf) = 60%. Regularity fails, so no rational room fits, but an irrational one does.", "both": "Chicken dominates and even gains when the menu grows. Too correlated for a fully irrational room, and regularity fails for a fully rational one."};
+$('#pre').innerHTML = PRESETS.map(([k, n]) => `<button data-k="${k}" aria-pressed="false">${n}</button>`).join('');
+const corr = R => ({c: R.t[0] + R.cs + R.cf, s: R.t[1] + (1 - R.cs) + R.sf, f: R.t[2] + (1 - R.cf) + (1 - R.sf)});
+const pairOf = R => ({c:{cs:R.cs, cf:R.cf}, s:{cs:1 - R.cs, sf:R.sf}, f:{cf:1 - R.cf, sf:1 - R.sf}});
+const bmChecks = R => {
+  const P = pairOf(R), out = [];
+  ['c','s','f'].forEach((x, xi) => {
+    const tx = R.t[xi], ks = Object.keys(P[x]);
+    ks.forEach(k => out.push({ok: P[x][k] - tx >= -1e-9, txt: `ρ(${x}, ${k}) ≥ ρ(${x}, csf): ${pct(P[x][k])} vs ${pct(tx)}`}));
+  });
+  return out;
+};
+['cs','cf','sf'].forEach(k => {
+  const el = $('#r-' + k);
+  el.addEventListener('input', () => { R[k] = +el.value; preset = null; labRender(); });
+});
+const syncInputs = () => {
+  ['cs','cf','sf'].forEach(k => { const el = $('#r-' + k); el.value = R[k]; el.style.setProperty('--v', (R[k] * 100) + '%'); });
+  $('#v-cs').textContent = `c ${pct(R.cs)} · s ${pct(1 - R.cs)}`;
+  $('#v-cf').textContent = `c ${pct(R.cf)} · f ${pct(1 - R.cf)}`;
+  $('#v-sf').textContent = `s ${pct(R.sf)} · f ${pct(1 - R.sf)}`;
+  $('#v-t').textContent = `c ${pct(R.t[0])} · s ${pct(R.t[1])} · f ${pct(R.t[2])}`;
+  [...$('#pre').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === preset));
+  $('#predesc').textContent = preset ? PDESC[preset] : 'Custom data. Pick a preset to start from a known case.';
+};
+/* three-way split for menu csf */
+const split = $('#split');
+const drawSplit = () => {
+  const b1 = R.t[0], b2 = R.t[0] + R.t[1], [ic, is, iF] = split.querySelectorAll('i');
+  ic.style.left = '0%'; ic.style.width = b1 * 100 + '%';
+  is.style.left = b1 * 100 + '%'; is.style.width = (b2 - b1) * 100 + '%';
+  iF.style.left = b2 * 100 + '%'; iF.style.width = (1 - b2) * 100 + '%';
+  $('#h1').style.left = b1 * 100 + '%'; $('#h2').style.left = b2 * 100 + '%';
+  $('#h1').setAttribute('aria-valuetext', `chicken ${pct(R.t[0])}, steak ${pct(R.t[1])}`);
+  $('#h2').setAttribute('aria-valuetext', `steak ${pct(R.t[1])}, frogs' legs ${pct(R.t[2])}`);
+};
+const r2 = v => Math.round(v * 100) / 100;
+const moveDivider = (h, x) => {
+  let b1 = R.t[0], b2 = R.t[0] + R.t[1];
+  x = Math.min(1, Math.max(0, r2(x)));
+  if (h === 1) b1 = Math.min(x, b2); else b2 = Math.max(x, b1);
+  R.t = [r2(b1), r2(b2 - b1), r2(1 - b2)]; preset = null; labRender();
+};
+let sdrag = 0;
+split.addEventListener('pointerdown', e => {
+  const r = split.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  const b1 = R.t[0], b2 = R.t[0] + R.t[1];
+  sdrag = Math.abs(x - b1) < Math.abs(x - b2) ? 1 : Math.abs(x - b1) > Math.abs(x - b2) ? 2 : (x > b2 ? 2 : 1);
+  split.setPointerCapture(e.pointerId); moveDivider(sdrag, x);
+});
+split.addEventListener('pointermove', e => { if (!sdrag) return; const r = split.getBoundingClientRect(); moveDivider(sdrag, (e.clientX - r.left) / r.width); });
+split.addEventListener('pointerup', () => { sdrag = 0; });
+[['#h1', 1], ['#h2', 2]].forEach(([id, h]) => $(id).addEventListener('keydown', e => {
+  const d = {ArrowRight:.01, ArrowUp:.01, ArrowLeft:-.01, ArrowDown:-.01}[e.key];
+  if (d === undefined) return; e.preventDefault();
+  moveDivider(h, (h === 1 ? R.t[0] : R.t[0] + R.t[1]) + d); $(id).focus();
+}));
+$('#pre').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = PRESETS.find(x => x[0] === b.dataset.k); Object.assign(R, p[2]()); preset = p[0]; labRender(); });
+$('#labseg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; labPick = b.dataset.r; [...$('#labseg').children].forEach(x => x.setAttribute('aria-pressed', x === b)); drawCrowd(); });
+const crowd = $('#crowd');
+crowd.innerHTML = Array.from({length:100}, () => '<span></span>').join('');
+const dotsEl = [...crowd.children];
+const drawCrowd = () => {
+  const mu = cur[labPick];
+  const idx = mu.map((w, i) => [w, i]).filter(([w]) => w > 1e-7).sort((a, b) => (TYPES[b[1]].rat - TYPES[a[1]].rat) || b[0] - a[0]);
+  const n = alloc(idx.map(([w]) => w), 100), seq = [];
+  n.forEach((k, j) => { for (let q = 0; q < k; q++) seq.push(idx[j][1]); });
+  dotsEl.forEach((d, i) => {
+    const T = TYPES[seq[i]];
+    d.style.transitionDelay = reduce ? '0ms' : (i * 5) + 'ms';
+    d.className = T ? (T.rat ? 'r' : 'i') : '';
+    d.title = T ? T.name : '';
+  });
+  crowd.setAttribute('aria-label', `${pct(ratShare(mu))} of diners rational in this room`); $('#roomshare').textContent = pct(ratShare(mu));
+  const Cm = corr(R), lo = ['c','s','f'].every(x => Cm[x] <= 2 + 1e-9) ? 0 : cur.lo, hi = bmChecks(R).every(x => x.ok) ? 1 : cur.hi;
+  $('#mread').innerHTML = `<span>This room: <b>${pct(ratShare(mu))}</b> rational · any room: <b style="white-space:nowrap">${pct(lo)} – ${pct(hi)}</b></span><span>C<sub>P</sub> by top dish (limit 2): ${['c','s','f'].map(x => `<b class="${Cm[x] > 2 + 1e-9 ? 'bad' : 'ok'}" style="white-space:nowrap">${x} ${Cm[x].toFixed(2)}</b>`).join(' · ')}</span>`;
+  $('#types').innerHTML = idx.map(([w, i]) => { const T = TYPES[i]; return `<div class="ty ${T.rat ? 'r' : 'i'}"><div class="tk">${MK.map(k => chip(T.ch[k])).join('')}</div><div class="nm"><span>${T.name}</span><small>${T.why}</small><div class="mini" style="width:${Math.max(2, w * 100)}%"></div></div><span class="w">${pct(w)}</span></div>`; }).join('');
+};
+const labRender = () => {
+  syncInputs(); drawSplit();
+  cur = solveRooms(R);
+  const C = corr(R), bm = bmChecks(R);
+  const rum = bm.every(x => x.ok), rnum = ['c','s','f'].every(x => C[x] <= 2 + 1e-9);
+  const lo = rnum ? 0 : cur.lo, hi = rum ? 1 : cur.hi;
+  const over = ['c','s','f'].filter(x => C[x] > 2 + 1e-9);
+  let t, p;
+  if (rum && rnum) { t = 'Irrational RUM: a fully rational room and a fully irrational room both fit'; p = `Every correlation bound holds (each C<sub>P</sub> ≤ 2) and regularity holds. The rational share is not identified: anything from ${pct(lo)} to ${pct(hi)}.`; }
+  else if (rum) { t = 'A rational room fits, a fully irrational one cannot'; p = `The correlation bound fails for ${over.map(x => { const [y, z] = ['c','s','f'].filter(d => d !== x); return `P = ${x} ≻ ${y} ≻ ${z} and its twin ${x} ≻ ${z} ≻ ${y}`; }).join(', and for ')}: C<sub>P</sub> > 2. So at least ${pct(lo)} of diners must be rational in any room.`; }
+  else if (rnum) { t = 'Only an irrational room fits'; p = `Regularity fails, so no fully rational room fits: at least ${pct(1 - hi)} of diners must be irrational, and a fully irrational room works.`; }
+  else { t = 'No pure room fits: it takes both kinds'; p = `At least ${pct(lo)} of diners must be rational and at least ${pct(1 - hi)} irrational.`; }
+  $('#vt').textContent = t; $('#vp').innerHTML = p;
+  const sh = $('#share'), w = Math.max(.006, hi - lo);
+  sh.innerHTML = `<i style="left:${lo * 100}%;width:${w * 100}%"></i><span style="left:${Math.min(lo, .78) * 100}%;color:${hi - lo > .22 ? 'var(--bg)' : 'var(--ink)'}">${pct(lo)} – ${pct(hi)}</span>`;
+  $('#gauges').innerHTML = ['c','s','f'].map((x, xi) => {
+    const P = pairOf(R)[x], ks = Object.keys(P), v = C[x];
+    const [y, z] = ['c','s','f'].filter(d => d !== x);
+    return `<div class="gauge"><span><b>P = ${x} ≻ ${y} ≻ ${z}</b> and its twin <b>${x} ≻ ${z} ≻ ${y}</b></span><span><i class="m">C<sub>P</sub></i> = ρ(${x}, csf) + ρ(${x}, ${ks[0]}) + ρ(${x}, ${ks[1]})</span><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px"><span>= ${R.t[xi].toFixed(2)} + ${P[ks[0]].toFixed(2)} + ${P[ks[1]].toFixed(2)} = <b class="num">${v.toFixed(2)}</b></span><span class="${v > 2 + 1e-9 ? 'bad' : 'ok'}" style="white-space:nowrap">${v > 2 + 1e-9 ? `≥ ${pct(v - 2)} hold P or its twin` : '≤ 2'}</span></div><div class="gt"><i class="${v > 2 + 1e-9 ? 'over' : ''}" style="width:${Math.min(100, v / 3 * 100)}%"></i><b></b></div></div>`;
+  }).join('');
+  const fails = bm.filter(x => !x.ok);
+  $('#bm').innerHTML = fails.length ? `<li><span class="bad">${fails.length} of 6 fail:</span></li>` + fails.map(x => `<li>${x.txt}</li>`).join('') : `<li><span class="ok">All six hold.</span> For example, ${bm[0].txt}.</li>`;
+  drawCrowd();
+};
+labRender();
+}
+</script>
+</body>
+</html>
